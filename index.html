@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>تقويم يوسف</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#eef2f6;--card:#fff;--ink:#14213d;--mute:#64748b;--line:#dbe3ec;--acc:#0b7285;--accsoft:#d3eef2;--today:#f2a900;--todayink:#14213d;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1623;--card:#172235;--ink:#e8eef7;--mute:#93a3b8;--line:#27364d;--acc:#4fc1d4;--accsoft:#16424c;--today:#f2b632;--todayink:#14213d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1623;--card:#172235;--ink:#e8eef7;--mute:#93a3b8;--line:#27364d;--acc:#4fc1d4;--accsoft:#16424c;--today:#f2b632;--todayink:#14213d;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Readex Pro",Tahoma,"Segoe UI",sans-serif;line-height:1.6}
+main{max-width:480px;margin:0 auto;padding:16px 14px 40px}
+h1{font-size:1.15rem;margin:0}
+.sub{color:var(--mute);font-size:.85rem;margin:2px 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.bar .t{font-weight:700;font-size:1.1rem}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.nav{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);font-size:1.1rem}
+.nav:focus-visible,.day:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+.dn{font-size:.75rem;color:var(--mute);padding:4px 0}
+.day{aspect-ratio:1;border-radius:10px;font-size:.95rem;position:relative}
+.day.fri{color:var(--acc)}
+.day.in{background:var(--accsoft)}
+.day.edge{background:var(--acc);color:#fff}
+.day.today{background:var(--today);color:var(--todayink);font-weight:700}
+.day.edge.today{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--today)}
+.row{display:flex;gap:8px;margin-bottom:12px}
+.row>div{flex:1}
+label{display:block;font-size:.8rem;color:var(--mute);margin-bottom:3px}
+input[type=date],input[type=time],select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 10px}
+.btn{border:1px solid var(--line);border-radius:10px;padding:7px 12px;font-size:.85rem}
+.btn.p{background:var(--acc);color:#fff;border-color:var(--acc)}
+.chk{display:flex;align-items:center;gap:8px;font-size:.85rem;margin:2px 0 4px}
+.big{font-size:2.6rem;font-weight:700;line-height:1.1;color:var(--acc)}
+.res p{margin:4px 0}
+.hint{color:var(--mute);font-size:.85rem}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.9rem;margin-top:8px}
+th,td{text-align:start;padding:6px 4px;border-bottom:1px solid var(--line)}
+th{color:var(--mute);font-weight:500}
+.full{color:var(--mute);font-size:.78rem}
+.tin{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 10px;margin-bottom:10px}
+.tl{list-style:none;padding:0;margin:10px 0 0}.tl li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.tl .x{flex:1}.tl .x small{color:var(--mute);display:block}.tl .done b{text-decoration:line-through;color:var(--mute)}
+.tl input{width:20px;height:20px}.del{color:var(--mute);font-size:1.3rem;width:36px;height:36px}
+</style>
+</head>
+<body>
+<main>
+  <h1>تقويم يوسف</h1>
+  <div class="sub" id="todayLine"></div>
+
+  <section class="card" aria-label="التقويم">
+    <div class="bar">
+      <button class="nav" id="next" aria-label="الشهر اللي بعده">›</button>
+      <button class="t" id="title" aria-label="رجوع لشهر النهارده"></button>
+      <button class="nav" id="prev" aria-label="الشهر اللي قبله">‹</button>
+    </div>
+    <div class="row">
+      <div><select id="selM" aria-label="الشهر"></select></div>
+      <div><select id="selY" aria-label="السنة"></select></div>
+    </div>
+    <div class="grid" id="dnames"></div>
+    <div class="grid" id="days"></div>
+    <p class="hint" style="margin:10px 0 0">اضغط على أي يوم يتحدد كتاريخ النهاية في الحاسبة.</p>
+  </section>
+
+  <section class="card" id="calc" aria-label="حاسبة الأيام">
+    <div class="row">
+      <div><label for="from">من</label><input type="date" id="from"></div>
+      <div><label for="to">إلى</label><input type="date" id="to"></div>
+    </div>
+    <div class="row" style="align-items:center;margin-bottom:6px">
+      <button class="btn" id="setToday">من النهارده</button>
+      <button class="btn" id="clear">مسح</button>
+    </div>
+    <label class="chk"><input type="checkbox" id="incl"> احسب يوم النهاية كمان</label>
+    <div class="res" id="res"><p class="hint">اختار تاريخ النهاية عشان تشوف النتيجة.</p></div>
+  </section>
+<section class="card" id="tasks" aria-label="المهام">
+<div class="bar"><span class="t">المهام</span></div>
+<input type="text" id="tText" class="tin" placeholder="اكتب المهمة" maxlength="80" aria-label="المهمة">
+<div class="row"><div><label for="tDate">التاريخ</label><input type="date" id="tDate"></div><div><label for="tTime">الوقت</label><input type="time" id="tTime"></div></div>
+<label class="chk"><input type="checkbox" id="tRep"> كرر كل يوم</label>
+<button class="btn p" id="tAdd">إضافة مهمة بمنبه</button>
+<p class="hint" id="tNote"></p>
+<ul class="tl" id="tList"></ul>
+</section>
+</main>
+
+<script>
+const MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const DAYS=['السبت','الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة']; // week starts Saturday
+const WD=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت']; // getDay order
+const $=id=>document.getElementById(id);
+const n=x=>Number(x).toLocaleString('ar-EG',{useGrouping:false});
+const UNITS={d:['يوم','يومين','أيام','يوم'],m:['شهر','شهرين','شهور','شهر'],y:['سنة','سنتين','سنين','سنة'],w:['أسبوع','أسبوعين','أسابيع','أسبوع']};
+function pl(v,u){const t=UNITS[u];if(v===1)return t[0];if(v===2)return t[1];if(v>=3&&v<=10)return n(v)+' '+t[2];return n(v)+' '+t[3];}
+const utc=(y,m,d)=>Date.UTC(y,m,d);
+const parse=s=>{if(!s)return null;const[a,b,c]=s.split('-').map(Number);return utc(a,b-1,c);};
+const fmt=t=>{const d=new Date(t);return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0');};
+const dim=(y,m)=>new Date(Date.UTC(y,m+1,0)).getUTCDate();
+const now=new Date();
+const TODAY=utc(now.getFullYear(),now.getMonth(),now.getDate());
+let vy=now.getFullYear(),vm=now.getMonth();
+
+function longDate(t){const d=new Date(t);return WD[d.getUTCDay()]+' '+n(d.getUTCDate())+' '+MONTHS[d.getUTCMonth()]+' '+n(d.getUTCFullYear());}
+
+function init(){
+  let h='';try{h=new Intl.DateTimeFormat('ar-EG-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'}).format(now);}catch(e){}
+  $('todayLine').textContent='النهارده '+longDate(TODAY)+(h?' — '+h:'');
+  $('dnames').innerHTML=DAYS.map(d=>'<div class="dn">'+d.replace('ال','')+'</div>').join('');
+  $('selM').innerHTML=MONTHS.map((m,i)=>'<option value="'+i+'">'+m+'</option>').join('');
+  let ys='';for(let y=1950;y<=2100;y++)ys+='<option value="'+y+'">'+n(y)+'</option>';
+  $('selY').innerHTML=ys;
+  $('from').value=fmt(TODAY);
+  render();
+}
+
+function render(){
+  $('title').textContent=MONTHS[vm]+' '+n(vy);
+  $('selM').value=vm;$('selY').value=vy;
+  const first=new Date(Date.UTC(vy,vm,1)).getUTCDay();
+  const off=(first+1)%7;
+  const f=parse($('from').value),t=parse($('to').value);
+  const lo=f&&t?Math.min(f,t):null,hi=f&&t?Math.max(f,t):null;
+  let h='';
+  for(let i=0;i<off;i++)h+='<div></div>';
+  for(let d=1;d<=dim(vy,vm);d++){
+    const ts=utc(vy,vm,d),wd=new Date(ts).getUTCDay();
+    let c='day';
+    if(wd===5)c+=' fri';
+    if(lo!==null&&ts>lo&&ts<hi)c+=' in';
+    if(ts===f||ts===t)c+=' edge';
+    if(ts===TODAY)c+=' today';
+    h+='<button class="'+c+'" data-t="'+ts+'" aria-label="'+longDate(ts)+'">'+n(d)+'</button>';
+  }
+  $('days').innerHTML=h;
+}
+
+function ymd(a,b){
+  const A=new Date(a),B=new Date(b);
+  let y=B.getUTCFullYear()-A.getUTCFullYear(),m=B.getUTCMonth()-A.getUTCMonth(),d=B.getUTCDate()-A.getUTCDate();
+  if(d<0){m--;const pm=B.getUTCMonth()-1;d+=dim(pm<0?B.getUTCFullYear()-1:B.getUTCFullYear(),(pm+12)%12);}
+  if(m<0){y--;m+=12;}
+  return{y,m,d};
+}
+
+function calc(){
+  const f=parse($('from').value),t0=parse($('to').value);
+  const out=$('res');
+  if(f===null||t0===null){out.innerHTML='<p class="hint">اختار تاريخ النهاية عشان تشوف النتيجة.</p>';return;}
+  let a=Math.min(f,t0),b=Math.max(f,t0);
+  const past=t0<f;
+  if($('incl').checked)b+=864e5;
+  const total=Math.round((b-a)/864e5);
+  const r=ymd(a,b);
+  const parts=[];
+  if(r.y)parts.push(pl(r.y,'y'));if(r.m)parts.push(pl(r.m,'m'));if(r.d)parts.push(pl(r.d,'d'));
+  const wk=Math.floor(total/7),rd=total%7;
+  const wkTxt=wk?pl(wk,'w')+(rd?' و'+pl(rd,'d'):''):'';
+  // per-month breakdown
+  let rows='',cur=a;
+  while(cur<b){
+    const c=new Date(cur),y=c.getUTCFullYear(),m=c.getUTCMonth();
+    const nm=utc(y,m+1,1),seg=Math.min(nm,b),days=Math.round((seg-cur)/864e5);
+    const full=days===dim(y,m);
+    rows+='<tr><td>'+MONTHS[m]+' '+n(y)+'</td><td>'+n(days)+' '+(days>=3&&days<=10?'أيام':'يوم')+'</td><td class="full">'+(full?'الشهر كامل':'جزء من الشهر')+'</td></tr>';
+    cur=seg;
+  }
+  const target=t0;
+  out.innerHTML=
+    '<p class="hint">'+(total===0?'نفس اليوم':(past?'مضى من '+longDate(t0)+' لحد '+longDate(f):'من '+longDate(f)+' لحد '+longDate(t0)))+'</p>'+
+    '<div class="big">'+n(total)+' <span style="font-size:1.1rem;font-weight:500">'+(total>=3&&total<=10?'أيام':'يوم')+'</span></div>'+
+    (parts.length?'<p>يعني '+parts.join(' و')+'</p>':'')+
+    (wkTxt&&total>=7?'<p>أو '+wkTxt+'</p>':'')+
+    '<p>تاريخ النهاية يوم <b>'+WD[new Date(target).getUTCDay()]+'</b></p>'+
+    (rows?'<div class="scroll"><table><thead><tr><th>الشهر</th><th>عدد الأيام</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div>':'');
+}
+
+$('days').addEventListener('click',e=>{
+  const b=e.target.closest('.day');if(!b)return;
+  $('to').value=fmt(Number(b.dataset.t));
+  render();calc();
+  $('calc').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});
+});
+$('prev').onclick=()=>{vm--;if(vm<0){vm=11;vy--;}render();};
+$('next').onclick=()=>{vm++;if(vm>11){vm=0;vy++;}render();};
+$('title').onclick=()=>{vy=now.getFullYear();vm=now.getMonth();render();};
+$('selM').onchange=e=>{vm=+e.target.value;render();};
+$('selY').onchange=e=>{vy=+e.target.value;render();};
+['from','to','incl'].forEach(i=>$(i).addEventListener('change',()=>{render();calc();}));
+$('setToday').onclick=()=>{$('from').value=fmt(TODAY);render();calc();};
+$('clear').onclick=()=>{$('to').value='';$('from').value=fmt(TODAY);$('incl').checked=false;render();calc();};
+
+const LN=()=>window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.LocalNotifications;
+let tasks=[];try{tasks=JSON.parse(localStorage.getItem('yt')||'[]')}catch(e){}
+const saveT=()=>{try{localStorage.setItem('yt',JSON.stringify(tasks))}catch(e){}};
+const esc=x=>x.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function setupN(){const L=LN();if(!L){$('tNote').textContent='المنبه بيشتغل بس جوه التطبيق بعد تثبيته.';return;}
+ try{await L.requestPermissions();await L.createChannel({id:'tasks',name:'منبه المهام',importance:5,vibration:true,visibility:1});}catch(e){}}
+async function cancelN(id){const L=LN();if(L)try{await L.cancel({notifications:[{id}]});}catch(e){}}
+async function sched(t){const L=LN();if(!L||t.done)return;
+ const at=new Date(t.date+'T'+t.time);const nw=new Date();
+ if(t.rep){while(at<=nw)at.setDate(at.getDate()+1);}else if(at<=nw)return;
+ const sc={at,allowWhileIdle:true};if(t.rep)sc.every='day';
+ try{await L.schedule({notifications:[{id:t.id,title:'تقويم يوسف',body:t.text,channelId:'tasks',schedule:sc}]});}catch(e){}}
+function renderT(){
+ const l=[...tasks].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+ $('tList').innerHTML=l.length?l.map(t=>'<li class="'+(t.done?'done':'')+'"><input type="checkbox" data-d="'+t.id+'" '+(t.done?'checked':'')+' aria-label="تم"><div class="x"><b>'+esc(t.text)+'</b><small>'+longDate(parse(t.date))+' — '+t.time+(t.rep?' (كل يوم)':'')+'</small></div><button class="del" data-x="'+t.id+'" aria-label="حذف">×</button></li>').join(''):'<li class="hint">مفيش مهام لسه.</li>';}
+$('tAdd').onclick=async()=>{
+ const text=$('tText').value.trim(),date=$('tDate').value,time=$('tTime').value;
+ if(!text||!date||!time){$('tNote').textContent='اكتب المهمة واختار التاريخ والوقت.';return;}
+ const t={id:Date.now()%2000000000,text,date,time,rep:$('tRep').checked,done:false};
+ tasks.push(t);saveT();await sched(t);renderT();$('tText').value='';$('tNote').textContent=LN()?'اتضافت، والمنبه اتظبط.':'اتضافت (المنبه بيشتغل جوه التطبيق بس).';};
+$('tList').addEventListener('click',async e=>{
+ const x=e.target.closest('[data-x]');if(x){const id=+x.dataset.x;tasks=tasks.filter(t=>t.id!==id);saveT();await cancelN(id);renderT();return;}
+ const d=e.target.closest('[data-d]');if(d){const t=tasks.find(t=>t.id===+d.dataset.d);t.done=d.checked;saveT();t.done?await cancelN(t.id):await sched(t);renderT();}});
+$('tDate').value=fmt(TODAY);
+init();renderT();setupN().then(()=>tasks.forEach(sched));
+</script>
+</body>
+</html>
